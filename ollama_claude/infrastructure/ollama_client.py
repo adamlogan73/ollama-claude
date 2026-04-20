@@ -1,4 +1,4 @@
-import httpx
+import niquests
 
 from ollama_claude.config import Settings
 from ollama_claude.domain.models import GenerationRequest
@@ -12,10 +12,11 @@ class OllamaClient:
 
     async def generate(self, request: GenerationRequest) -> GenerationResult:
         model = request.model or self._default_model
-        async with httpx.AsyncClient(timeout=300.0) as http:
-            resp = await http.post(
+        async with niquests.AsyncSession() as session:
+            resp = await session.post(
                 f"{self._host}/api/generate",
                 json={"model": model, "prompt": request.prompt, "stream": False},
+                timeout=300.0,
             )
             resp.raise_for_status()
             return GenerationResult(text=resp.json()["response"], model=model)
